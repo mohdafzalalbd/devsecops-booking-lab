@@ -1,0 +1,71 @@
+stages:
+  - validate
+  - test
+  - security
+  - build
+  - dast
+
+include:
+  - template: Jobs/SAST.gitlab-ci.yml
+  - template: Jobs/Dependency-Scanning.v2.gitlab-ci.yml
+  - template: Jobs/Secret-Detection.gitlab-ci.yml
+  - template: Jobs/Container-Scanning.gitlab-ci.yml
+
+variables:
+  AST_ENABLE_MR_PIPELINES: "true"
+  DOCKER_HOST: tcp://docker:2376
+  DOCKER_TLS_CERTDIR: /certs
+  DOCKER_TLS_VERIFY: "1"
+  DOCKER_CERT_PATH: "$DOCKER_TLS_CERTDIR/client"
+  IMAGE_REF: "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA"
+  CS_IMAGE: "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA"
+
+unit_tests:
+  stage: validate
+  image: node:24-alpine
+  script:
+    - npm ci
+    - npm test
+    - npm run check
+
+dependency_advisories:
+  stage: security
+  image: node:24-alpine
+  script:
+    - npm ci
+    - npm audit --audit-level=high
+
+build_and_push_image:
+  stage: build
+  image: docker:cli
+  services:
+    - name: docker:dind
+      alias: docker
+  script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" --username "$CI_REGISTRY_USER" --password-stdin
+    - docker build --tag "$IMAGE_REF" .
+    - docker push "$IMAGE_REF"
+  rules:
+    - if: '$CI_COMMIT_BRANCH'
+
+container_scanning:
+  stage: build
+  needs: [build_and_push_image]
+
+dast_baseline:
+  stage: dast
+  image: docker:cli
+  services:
+    - name: docker:dind
+      alias: docker
+  needs: [build_and_push_image]
+  script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" --username "$CI_REGISTRY_USER" --password-stdin
+    - docker network create booking-dast
+    - docker pull "$IMAGE_REF"
+    - docker run --detach --name booking-app --network booking-dast "$IMAGE_REF"
+    - docker run --rm --network booking-dast ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://booking-app:8080 -I
+  after_script:
+    - docker rm --force booking-app || true
+    - docker network rm booking-dast || true
+

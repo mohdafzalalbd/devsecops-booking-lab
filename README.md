@@ -22,16 +22,19 @@ Open <http://localhost:8080>. No external services or cloud resources are needed
 2. Run the automated API tests locally and inspect the pull-request workflow in `.github/workflows/validate.yml`.
 3. Review CodeQL SAST, `npm audit` SCA, Trivy filesystem/image scans, Gitleaks secret scanning, and OWASP ZAP baseline DAST in the GitHub workflows.
 4. Build the container and deploy privately using [the SSM lab guide](docs/private-aws-lab.md).
-5. Publish an immutable image tag from the CI pipeline.
+5. Compare the parallel pipeline definitions in GitHub Actions, [Jenkins](Jenkinsfile), and [GitLab CI](.gitlab-ci.yml).
 6. Deploy the same image to dev, run smoke checks and DAST, then promote it through staging and production approvals.
 7. Use GitHub Actions with AWS OIDC and environment protections; keep app runtime secrets in AWS Secrets Manager.
-8. Recreate the same stages in Jenkins and GitLab CI, then do a focused HashiCorp Vault comparison.
+8. Do a focused HashiCorp Vault comparison.
 
 ## Repository layout
 
 ```text
 app/       Minimal web app and API
 docs/      Architecture and stage-by-stage learning notes
+kubernetes/ Restricted Deployment and ClusterIP Service manifests
+Jenkinsfile Jenkins implementation of the validation/security pipeline
+.gitlab-ci.yml GitLab implementation plus native security templates
 ```
 
 ## Safety notes
@@ -44,4 +47,6 @@ docs/      Architecture and stage-by-stage learning notes
 ## License and security
 
 This learning material is released under the [MIT License](LICENSE). Read [SECURITY.md](SECURITY.md) and the [security model](docs/security-model.md) before connecting it to an AWS account. It is not a production booking service.
+
+For the three CI platforms, see [docs/ci-platforms.md](docs/ci-platforms.md). For credential boundaries and OIDC, see [docs/secrets-and-credentials.md](docs/secrets-and-credentials.md). Optional Kubernetes deployment steps are in [kubernetes/README.md](kubernetes/README.md).
 

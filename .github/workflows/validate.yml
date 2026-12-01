@@ -83,3 +83,29 @@ jobs:
         if: always()
         run: docker rm --force booking-lab-dast || true
 
+  publish:
+    name: Publish checked commit image
+    needs: validate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Build tested commit image
+        run: docker build --tag booking-lab:${{ github.sha }} .
+
+      - name: Publish immutable image to GHCR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IMAGE: ghcr.io/${{ github.repository }}
+        run: |
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker tag "booking-lab:${GITHUB_SHA}" "$IMAGE:${GITHUB_SHA}"
+          docker push "$IMAGE:${GITHUB_SHA}"
+          docker logout ghcr.io
+
