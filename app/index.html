@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mock Interview Slot Booking</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Book a mock interview</h1>
+      <p>Choose a demo slot and enter fictional details to try the booking flow.</p>
+      <p class="note">Learning demo only: bookings are temporary. Do not enter real personal information.</p>
+      <form id="booking-form">
+        <label for="name">Name</label>
+        <input id="name" name="name" minlength="2" maxlength="80" autocomplete="off" required />
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="off" required />
+        <label for="slot">Available slot</label>
+        <select id="slot" name="slotId" required></select>
+        <button id="submit" type="submit">Book slot</button>
+      </form>
+      <p id="message" role="status" aria-live="polite"></p>
+    </main>
+    <script src="/app.js" defer></script>
+  </body>
+</html>
+

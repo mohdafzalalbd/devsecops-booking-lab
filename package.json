@@ -1,0 +1,12 @@
+{
+  "name": "mock-interview-booking-devsecops-lab",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Small booking app for learning DevSecOps pipeline stages",
+  "scripts": {
+    "start": "node app/server.js",
+    "test": "node --test",
+    "check": "node --check app/server.js && node --check app/app.js"
+  }
+}
+

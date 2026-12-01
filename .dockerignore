@@ -1,0 +1,13 @@
+.git
+.github
+.env
+.env.*
+!.env.example
+node_modules
+coverage
+tests
+docs
+terraform.tfstate
+terraform.tfstate.*
+*.tfplan
+
